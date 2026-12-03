@@ -1,0 +1,538 @@
+/* =========================================================
+   ANNA'S BLOOM & DECOR
+   JAVASCRIPT
+========================================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+	/* =====================================================
+	   PAGE LOADER
+	====================================================== */
+
+	const loader = document.querySelector(".page-loader");
+
+	window.addEventListener("load", () => {
+		if (!loader) return;
+		setTimeout(() => loader.classList.add("hidden"), 700);
+	});
+
+
+	/* =====================================================
+	   MOBILE NAVIGATION
+	====================================================== */
+
+	const menuToggle = document.getElementById("menuToggle");
+	const navMenu = document.getElementById("navMenu");
+	const navLinks = document.querySelectorAll(".nav-link, .nav-button");
+
+	function closeMenu() {
+		if (!menuToggle || !navMenu) return;
+		menuToggle.classList.remove("open");
+		navMenu.classList.remove("open");
+		document.body.classList.remove("menu-open");
+		menuToggle.setAttribute("aria-expanded", "false");
+	}
+
+	if (menuToggle && navMenu) {
+		menuToggle.addEventListener("click", () => {
+			const isOpen = navMenu.classList.toggle("open");
+			menuToggle.classList.toggle("open", isOpen);
+			document.body.classList.toggle("menu-open", isOpen);
+			menuToggle.setAttribute("aria-expanded", String(isOpen));
+		});
+	}
+
+	if (navLinks && navLinks.length) {
+		navLinks.forEach(link => link.addEventListener("click", closeMenu));
+	}
+
+
+	/* =====================================================
+	   HEADER ON SCROLL
+	====================================================== */
+
+	const header = document.getElementById("header");
+
+	function updateHeader() {
+		if (!header) return;
+		if (window.scrollY > 50) header.classList.add("scrolled");
+		else header.classList.remove("scrolled");
+	}
+
+	window.addEventListener("scroll", updateHeader, { passive: true });
+	updateHeader();
+
+
+	/* =====================================================
+	   SCROLL REVEAL
+	====================================================== */
+
+	const revealElements = document.querySelectorAll(".reveal");
+	if (revealElements && revealElements.length) {
+		const revealObserver = new IntersectionObserver((entries, observer) => {
+			entries.forEach(entry => {
+				if (entry.isIntersecting) {
+					entry.target.classList.add("visible");
+					observer.unobserve(entry.target);
+				}
+			});
+		}, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+
+		revealElements.forEach(element => revealObserver.observe(element));
+	}
+
+
+	/* =====================================================
+	   ACTIVE NAVIGATION LINK
+	====================================================== */
+
+	const sections = document.querySelectorAll("main section[id]");
+	function updateActiveNav() {
+		if (!sections || !sections.length) return;
+		const scrollPosition = window.scrollY + 150;
+		sections.forEach(section => {
+			const sectionTop = section.offsetTop;
+			const sectionHeight = section.offsetHeight;
+			const sectionId = section.getAttribute("id");
+			if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
+				document.querySelectorAll(".nav-link").forEach(link => link.classList.remove("active"));
+				const activeLink = document.querySelector(`.nav-link[href="#${sectionId}"]`);
+				if (activeLink) activeLink.classList.add("active");
+			}
+		});
+	}
+
+	window.addEventListener("scroll", updateActiveNav, { passive: true });
+
+
+	/* =====================================================
+	   SCROLL TO TOP
+	====================================================== */
+
+	const scrollTop = document.getElementById("scrollTop");
+	function updateScrollTop() {
+		if (!scrollTop) return;
+		if (window.scrollY > 600) scrollTop.classList.add("visible");
+		else scrollTop.classList.remove("visible");
+	}
+
+	window.addEventListener("scroll", updateScrollTop, { passive: true });
+	if (scrollTop) scrollTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+
+	/* =====================================================
+	   CONTACT FORM
+	====================================================== */
+
+	const form = document.getElementById("contactForm");
+	const formStatus = document.getElementById("formStatus");
+	const submitButton = form ? form.querySelector(".form-submit") : null;
+
+
+	function showError(input, message) {
+
+		const group =
+			input.closest(".form-group");
+
+		const error =
+			group.querySelector(".error-message");
+
+		if (error) {
+
+			error.textContent = message;
+
+		}
+
+		input.style.borderColor =
+			"#b65c5c";
+	}
+
+
+	function clearError(input) {
+
+		const group =
+			input.closest(".form-group");
+
+		const error =
+			group.querySelector(".error-message");
+
+		if (error) {
+
+			error.textContent = "";
+
+		}
+
+		input.style.borderColor = "";
+
+	}
+
+
+	function validateEmail(email) {
+
+		return /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+			.test(email);
+
+	}
+
+
+	if (form) {
+		form.addEventListener("submit", async (event) => {
+
+			event.preventDefault();
+
+			formStatus.textContent = "";
+
+			formStatus.className =
+				"form-status";
+
+
+			const name = document.getElementById("name");
+			const email = document.getElementById("email");
+			const occasion = document.getElementById("occasion");
+			const message = document.getElementById("message");
+
+
+			let valid = true;
+
+
+			/* NAME */
+
+			if (name.value.trim().length < 2) {
+
+				showError(
+					name,
+					"Please enter your name."
+				);
+
+				valid = false;
+
+			} else {
+
+				clearError(name);
+
+			}
+
+
+			/* EMAIL */
+
+			if (!validateEmail(
+				email.value.trim()
+			)) {
+
+				showError(
+					email,
+					"Please enter a valid email."
+				);
+
+				valid = false;
+
+			} else {
+
+				clearError(email);
+
+			}
+
+
+			/* OCCASION */
+
+			if (!occasion.value) {
+
+				occasion.style.borderColor =
+					"#b65c5c";
+
+				valid = false;
+
+			} else {
+
+				occasion.style.borderColor =
+					"";
+
+			}
+
+
+			/* MESSAGE */
+
+			if (
+				message.value.trim().length < 10
+			) {
+
+				showError(
+					message,
+					"Please tell us a little more."
+				);
+
+				valid = false;
+
+			} else {
+
+				clearError(message);
+
+			}
+
+
+			if (!valid) {
+
+				formStatus.textContent =
+					"Please check the highlighted fields.";
+
+				formStatus.classList.add(
+					"error"
+				);
+
+				return;
+
+			}
+
+
+			/* =================================================
+			   EMAIL FALLBACK
+
+			   This opens the visitor's email application.
+
+			   For a professional website, replace this with
+			   Formspree, Web3Forms, EmailJS or your own backend.
+			================================================== */
+
+
+			if (submitButton) {
+				submitButton.classList.add("loading");
+				submitButton.innerHTML = `Preparing enquiry <i class="fa-solid fa-spinner fa-spin"></i>`;
+			}
+
+
+			const phone =
+				document.getElementById("phone").value;
+
+
+			const subject =
+				encodeURIComponent(
+					`Website Enquiry - ${occasion.value}`
+				);
+
+
+			const body =
+				encodeURIComponent(
+`New enquiry from Anna's Bloom & Decor website
+
+Name:
+${name.value}
+
+Email:
+${email.value}
+
+Phone:
+${phone || "Not provided"}
+
+Enquiry type:
+${occasion.value}
+
+Message:
+${message.value}`
+				);
+
+
+			/*
+			 * CHANGE THIS EMAIL ADDRESS
+			 */
+
+
+			const businessEmail =
+				"hello@annasbloomanddecor.co.uk";
+
+
+			const mailto =
+				`mailto:${businessEmail}` +
+				`?subject=${subject}` +
+				`&body=${body}`;
+
+
+			setTimeout(() => {
+				window.location.href = mailto;
+				if (formStatus) {
+					formStatus.textContent = "Your email application should now open.";
+					formStatus.classList.add("success");
+				}
+				if (submitButton) {
+					submitButton.classList.remove("loading");
+					submitButton.innerHTML = `Send Enquiry <i class="fa-solid fa-paper-plane"></i>`;
+				}
+			}, 700);
+
+		}
+		);
+	}
+
+
+	/* =====================================================
+	   FORM INPUT CLEANUP
+	====================================================== */
+
+	if (form) {
+		form.querySelectorAll("input, textarea, select").forEach(input => {
+			input.addEventListener("input", () => {
+				clearError(input);
+				if (formStatus) formStatus.textContent = "";
+			});
+		});
+	}
+
+
+	/* =====================================================
+	   CURRENT YEAR
+	====================================================== */
+
+	const yearEl = document.getElementById("year");
+	if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+
+	/* =====================================================
+	   CLOSE MOBILE MENU WITH ESCAPE
+	====================================================== */
+
+	document.addEventListener("keydown", event => {
+		if (event.key === "Escape" && navMenu && navMenu.classList.contains("open")) closeMenu();
+	});
+
+
+	/* =====================================================
+	   SMOOTH ANCHOR SCROLLING
+	====================================================== */
+
+	document
+		.querySelectorAll('a[href^="#"]')
+		.forEach(anchor => {
+
+			anchor.addEventListener("click", function(event) {
+				const targetId = this.getAttribute("href");
+				if (targetId === "#" || !targetId) return;
+				const target = document.querySelector(targetId);
+				if (!target) return;
+				event.preventDefault();
+				event.stopPropagation();
+				smoothScrollTo(target);
+				// update the URL hash without jumping
+				history.pushState(null, "", targetId);
+				// move focus for accessibility without scrolling again
+				const prevTab = target.getAttribute("tabindex");
+				if (!prevTab) target.setAttribute("tabindex", "-1");
+				target.focus({ preventScroll: true });
+				if (!prevTab) target.removeAttribute("tabindex");
+				// Blur the clicked anchor so it doesn't become focused and cause browser scrolling
+				try { this.blur(); } catch (e) {}
+			});
+		});
+
+	// Smooth scroll helper that accounts for the fixed header
+	function smoothScrollTo(target) {
+		if (!target) return;
+		const headerHeight = header ? header.offsetHeight : 0;
+		const targetPosition = Math.max(0, Math.round(target.getBoundingClientRect().top + window.scrollY - headerHeight - 8)); // small offset
+		// If wheel smoothing control is present, hand it the target so it won't fight native scrolling
+		if (window.wheelSmoothControl && typeof window.wheelSmoothControl.setTarget === 'function') {
+			window.wheelSmoothControl.setTarget(targetPosition);
+			return;
+		}
+		window.scrollTo({ top: targetPosition, behavior: "smooth" });
+	}
+
+	// If page loads with a hash, smoothly scroll to it
+	if (location.hash) {
+		const initialTarget = document.querySelector(location.hash);
+		if (initialTarget) {
+			// Wait a tick for layout/images to settle
+			setTimeout(() => smoothScrollTo(initialTarget), 60);
+		}
+	}
+
+	// Handle back/forward hash changes
+	window.addEventListener("hashchange", () => {
+		if (!location.hash) return;
+		const target = document.querySelector(location.hash);
+		if (target) smoothScrollTo(target);
+	});
+
+	// (scroll-down handler removed to restore original indicator behavior)
+
+
+	/* =====================================================
+	   PARALLAX-STYLE HERO DECORATION
+	====================================================== */
+
+	const decorations = document.querySelectorAll(".hero-decoration");
+	if (decorations && decorations.length) {
+		window.addEventListener("scroll", () => {
+			const scroll = window.scrollY;
+			decorations.forEach((decoration, index) => {
+				const speed = index === 0 ? 0.12 : -0.08;
+				decoration.style.transform = `translateY(${scroll * speed}px)`;
+			});
+		}, { passive: true });
+	}
+
+	/* =====================================================
+	   OPTIONAL: SMOOTH MOUSE WHEEL SCROLL
+
+	   This implements a gentle animated scroll for "wheel"
+	   events when a precise pointer (mouse) is detected.
+
+	   It's conservative: it only enables when `pointer: fine`.
+	====================================================== */
+	(function enableWheelSmoothing() {
+		try {
+			if (!window.matchMedia) return;
+			const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+			if (!isFinePointer) return;
+			let targetScroll = window.scrollY;
+			let isAnimating = false;
+			let rafId = null;
+			let running = true;
+
+			function animate() {
+				if (!running) {
+					isAnimating = false;
+					return;
+				}
+				isAnimating = true;
+				const current = window.scrollY;
+				const dist = targetScroll - current;
+				const delta = dist * 0.18; // easing
+				if (Math.abs(dist) < 0.5) {
+					window.scrollTo(0, targetScroll);
+					isAnimating = false;
+					return;
+				}
+				window.scrollTo(0, current + delta);
+				rafId = requestAnimationFrame(animate);
+			}
+
+			// expose a minimal control so other code can update/stop the smoothing
+			window.wheelSmoothControl = {
+				setTarget(pos) {
+					targetScroll = Math.max(0, Math.min(document.documentElement.scrollHeight - window.innerHeight, Math.round(pos)));
+					if (!isAnimating && running) rafId = requestAnimationFrame(animate);
+				},
+				stop() {
+					running = false;
+					if (rafId) cancelAnimationFrame(rafId);
+					isAnimating = false;
+				}
+			};
+
+			window.addEventListener('wheel', function(e) {
+				// only handle vertical scroll
+				if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+				// prevent default so the browser doesn't jump immediately
+				e.preventDefault();
+				// adjust target scroll; scale delta for feel
+				targetScroll = Math.max(0, Math.min(document.documentElement.scrollHeight - window.innerHeight, targetScroll + e.deltaY * 1.6));
+				if (!isAnimating && running) rafId = requestAnimationFrame(animate);
+			}, { passive: false });
+		} catch (err) {
+			// fail silently
+			// console.warn('Wheel smoothing disabled', err);
+		}
+	})();
+
+
+});
+
